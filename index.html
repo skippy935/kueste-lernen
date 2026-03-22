@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Küstenraum Deutschland – Interaktiv Lernen</title>
+<style>
+  :root {
+    --sea-blue: #1a6fa8;
+    --light-blue: #c8e6fa;
+    --sand: #f0d9a0;
+    --green: #4caf50;
+    --orange: #f5a623;
+    --red: #e74c3c;
+    --dark: #1e2a38;
+    --card-bg: #fff;
+    --bg: #eaf4fb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--dark); }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d4f82, #1a6fa8, #29acd9);
+    color: white; text-align: center; padding: 2rem 1rem 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40'%3E%3Cpath d='M0,20 Q150,0 300,20 Q450,40 600,20 Q750,0 900,20 Q1050,40 1200,20 L1200,40 L0,40Z' fill='%23eaf4fb'/%3E%3C/svg%3E") no-repeat bottom;
+    background-size: cover;
+  }
+  header h1 { font-size: 2rem; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  header p { opacity: .85; margin-top: .4rem; font-size: 1rem; }
+
+  /* NAV TABS */
+  nav {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: .5rem; padding: 1.5rem 1rem .5rem; background: var(--bg);
+  }
+  nav button {
+    padding: .6rem 1.2rem; border: 2px solid var(--sea-blue);
+    border-radius: 2rem; background: white; color: var(--sea-blue);
+    font-weight: 600; cursor: pointer; transition: all .2s; font-size: .9rem;
+  }
+  nav button.active, nav button:hover {
+    background: var(--sea-blue); color: white;
+  }
+
+  /* SECTIONS */
+  .section { display: none; max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .section.active { display: block; }
+
+  h2 { color: var(--sea-blue); font-size: 1.5rem; margin-bottom: 1rem; border-left: 4px solid var(--sea-blue); padding-left: .7rem; }
+  h3 { color: var(--dark); font-size: 1.1rem; margin: 1rem 0 .4rem; }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .card {
+    background: var(--card-bg); border-radius: 12px; padding: 1.2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08); border-top: 4px solid var(--sea-blue);
+  }
+  .card.orange { border-top-color: var(--orange); }
+  .card.green  { border-top-color: var(--green); }
+  .card.red    { border-top-color: var(--red); }
+  .card h3 { margin-top: 0; }
+
+  /* COMPARISON TABLE */
+  .compare-table { width: 100%; border-collapse: collapse; margin: 1rem 0; border-radius: 10px; overflow: hidden; }
+  .compare-table th { background: var(--sea-blue); color: white; padding: .8rem; text-align: left; }
+  .compare-table td { padding: .7rem 1rem; border-bottom: 1px solid #dde; }
+  .compare-table tr:nth-child(even) td { background: var(--light-blue); }
+  .compare-table tr:hover td { background: #bee3f8; }
+
+  /* TIDE CHART */
+  #tide-canvas { width: 100%; height: 220px; border-radius: 12px; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  .tide-legend { display: flex; gap: 1.5rem; margin-top: .5rem; font-size: .85rem; flex-wrap: wrap; }
+  .tide-legend span { display: flex; align-items: center; gap: .4rem; }
+  .tide-legend .dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 2rem; margin: 1.5rem 0; }
+  .timeline::before { content: ''; position: absolute; left: .7rem; top: 0; bottom: 0; width: 3px; background: var(--sea-blue); border-radius: 2px; }
+  .tl-item { position: relative; margin-bottom: 1.4rem; }
+  .tl-item::before { content: ''; position: absolute; left: -1.65rem; top: .3rem; width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 3px solid white; box-shadow: 0 0 0 2px var(--red); }
+  .tl-date { font-weight: 700; color: var(--red); }
+  .tl-desc { font-size: .93rem; color: #444; }
+
+  /* DIKE DIAGRAM */
+  .dike-svg-wrap { background: white; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 12px rgba(0,0,0,.08); margin: 1rem 0; }
+  .dike-svg-wrap svg { width: 100%; height: auto; }
+
+  /* VOCAB FLASHCARDS */
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; margin: 1rem 0; }
+  .vocab-card {
+    background: white; border-radius: 10px; padding: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07); cursor: pointer;
+    border-left: 4px solid var(--sea-blue); transition: transform .15s;
+    min-height: 80px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .vocab-card:hover { transform: translateY(-2px); }
+  .vocab-card .term { font-weight: 700; color: var(--sea-blue); font-size: 1rem; }
+  .vocab-card .def { font-size: .85rem; color: #555; margin-top: .3rem; display: none; }
+  .vocab-card.revealed .def { display: block; }
+  .vocab-card .hint { font-size: .75rem; color: #aaa; margin-top: .4rem; }
+
+  /* QUIZ */
+  .quiz-box { background: white; border-radius: 14px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,.08); margin: 1rem 0; }
+  .quiz-question { font-weight: 600; font-size: 1.05rem; margin-bottom: 1rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: .6rem; }
+  .quiz-options button {
+    text-align: left; padding: .7rem 1rem; border: 2px solid #dde;
+    border-radius: 8px; background: white; cursor: pointer; font-size: .95rem;
+    transition: all .2s;
+  }
+  .quiz-options button:hover { border-color: var(--sea-blue); background: var(--light-blue); }
+  .quiz-options button.correct { background: #d4f4dd; border-color: var(--green); color: #1a7a30; }
+  .quiz-options button.wrong   { background: #fde8e8; border-color: var(--red);   color: #c0392b; }
+  .quiz-feedback { margin-top: .8rem; font-weight: 600; font-size: .95rem; min-height: 1.5rem; }
+  .quiz-nav { display: flex; gap: .8rem; margin-top: 1rem; align-items: center; }
+  .quiz-nav button { padding: .5rem 1.2rem; border-radius: 8px; border: none; background: var(--sea-blue); color: white; cursor: pointer; font-size: .9rem; }
+  .quiz-nav button:disabled { opacity: .4; cursor: default; }
+  .quiz-score { font-weight: 700; color: var(--sea-blue); }
+
+  /* POLLUTION TABLE */
+  .pollution-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: .8rem; margin: 1rem 0; }
+  .poll-item { background: white; border-radius: 10px; padding: .9rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .poll-item .icon { font-size: 2rem; }
+  .poll-item .name { font-weight: 600; font-size: .85rem; margin: .3rem 0; }
+  .poll-item .years { font-size: .8rem; color: var(--red); font-weight: 700; }
+
+  /* COAST DIAGRAM */
+  .coast-diagram { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media(max-width:560px) { .coast-diagram { grid-template-columns: 1fr; } }
+  .coast-box { background: white; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .coast-box svg { width: 100%; height: 120px; }
+
+  /* MERKE BOX */
+  .merke {
+    background: linear-gradient(135deg, #fff9e6, #fff3cc);
+    border: 2px solid var(--orange); border-radius: 10px;
+    padding: 1rem 1.2rem; margin: 1.2rem 0;
+  }
+  .merke::before { content: '⚠ MERKE'; font-weight: 700; color: var(--orange); display: block; margin-bottom: .4rem; }
+
+  /* INFO BOX */
+  .info-box {
+    background: #e8f4fd; border-left: 4px solid var(--sea-blue);
+    border-radius: 0 10px 10px 0; padding: 1rem 1.2rem; margin: 1rem 0;
+  }
+  .info-box strong { color: var(--sea-blue); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { background: #dde; border-radius: 8px; height: 8px; margin: .5rem 0; }
+  .progress-bar { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--sea-blue), #29acd9); transition: width .4s; }
+
+  footer { text-align: center; padding: 2rem; color: #888; font-size: .85rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌊 Küstenraum Deutschland</h1>
+  <p>Interaktiv lernen – Nordsee &amp; Ostsee</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('vergleich')">🗺 Nord- vs. Ostsee</button>
+  <button onclick="showSection('gezeiten')">🌊 Gezeiten</button>
+  <button onclick="showSection('kuesten')">⛰ Küstentypen</button>
+  <button onclick="showSection('wattenmeer')">🦀 Wattenmeer</button>
+  <button onclick="showSection('schutz')">🏗 Küstenschutz</button>
+  <button onclick="showSection('vokabeln')">📖 Vokabeln</button>
+  <button onclick="showSection('quiz')">✏️ Quiz</button>
+</nav>
+
+<!-- ═══════════════ SECTION 1: VERGLEICH ═══════════════ -->
+<div id="vergleich" class="section active">
+  <h2>Nordsee vs. Ostsee – Ein Vergleich</h2>
+  <p>Deutschland hat Anteil an beiden Küsten. Aber sie unterscheiden sich stark!</p>
+
+  <table class="compare-table">
+    <tr><th>Merkmal</th><th>🌊 Nordsee</th><th>🏖 Ostsee</th></tr>
+    <tr><td>Meerestyp</td><td>Randmeer des Atlantiks</td><td>Binnenmeer</td></tr>
+    <tr><td>Gezeiten</td><td>Stark (Ebbe &amp; Flut)</td><td>Kaum spürbar</td></tr>
+    <tr><td>Wattenmeer</td><td>✅ Ja (Wattenmeer)</td><td>❌ Nein</td></tr>
+    <tr><td>Salzgehalt</td><td>Hoch</td><td>Gering (Süßwasserzufluss)</td></tr>
+    <tr><td>Küstenform</td><td>Flach, Inseln, Watten</td><td>Flach- und Steilküste</td></tr>
+    <tr><td>Sturmfluten</td><td>Häufig &amp; gefährlich</td><td>Seltener</td></tr>
+    <tr><td>Besonderheit</td><td>Tidenhub bis 4 m</td><td>Dünen, Kliffs (z.B. Rügen)</td></tr>
+  </table>
+
+  <div class="info-box">
+    <strong>Die Küstenlinie:</strong> Das Bundesland Schleswig-Holstein hat eine Küstenlinie von <strong>1 100 Kilometern</strong> – die längste aller deutschen Bundesländer.
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>🌊 Nordseeküste</h3>
+      <p>Durch ständigen Wechsel von <strong>Ebbe und Flut</strong> geprägt. Das Wattenmeer trocknet bei Ebbe bis zu <strong>30 km</strong> lang aus. Deiche schützen das Inland.</p>
+    </div>
+    <div class="card orange">
+      <h3>🏖 Ostseeküste</h3>
+      <p>Ein <strong>Binnenmeer</strong> – Gezeiten kaum spürbar. Die Küste verändert sich durch <strong>Meeresabtrag</strong> (Wellen tragen Sand ab, lagern ihn woanders ab).</p>
+    </div>
+  </div>
+
+  <div class="merke">
+    Die Nordsee ist ein Randmeer mit starken Gezeiten und Wattenmeer. Die Ostsee ist ein Binnenmeer mit kaum wahrnehmbaren Gezeiten.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 2: GEZEITEN ═══════════════ -->
+<div id="gezeiten" class="section">
+  <h2>🌊 Die Gezeiten (Ebbe &amp; Flut)</h2>
+  <p>Die Gezeiten entstehen durch die Anziehungskraft von Mond und Sonne. Alle <strong>~6 Stunden</strong> wechselt der Wasserstand zwischen Hoch- und Niedrigwasser.</p>
+
+  <canvas id="tide-canvas" width="900" height="220"></canvas>
+  <div class="tide-legend">
+    <span><span class="dot" style="background:#1a6fa8"></span> Wasserstand</span>
+    <span><span class="dot" style="background:#f5a623"></span> Hochwasser</span>
+    <span><span class="dot" style="background:#29acd9"></span> Niedrigwasser</span>
+  </div>
+  <p style="font-size:.85rem;color:#666;margin-top:.4rem">▶ Der Tidenhub an der Nordsee beträgt bis zu 4 Meter (Unterschied Hoch–Niedrigwasser).</p>
+
+  <div class="card-grid" style="margin-top:1.5rem">
+    <div class="card">
+      <h3>⬆️ Flut (Hochwasser)</h3>
+      <p>Das Meer steigt. Das Watt wird vollständig überflutet. Das Wasser steigt ca. 6 Stunden lang.</p>
+    </div>
+    <div class="card orange">
+      <h3>⬇️ Ebbe (Niedrigwasser)</h3>
+      <p>Das Meer zieht sich zurück. Das Watt trocknet frei. In der Nordsee fallen bis zu <strong>30 km</strong> Meeresboden trocken.</p>
+    </div>
+    <div class="card green">
+      <h3>📏 Tidenhub</h3>
+      <p>Der <strong>Höhenunterschied</strong> zwischen Hoch- und Niedrigwasser. An der deutschen Nordseeküste bis zu <strong>4 Meter</strong>.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Wann entstehen Sturmfluten?</strong><br>
+    Sturmfluten entstehen, wenn <strong>Flut</strong> und ein <strong>Sturm aus westlicher Richtung</strong> zusammentreffen. Das Tidehochwasser steigt höher als normal, und das Wasser der Flüsse staut sich in den Mündungen.
+  </div>
+
+  <div class="merke">
+    Der Wechsel von Ebbe und Flut nennt man Gezeiten. Sie entstehen alle ~6 Stunden und sind an der Nordsee deutlich stärker als an der Ostsee.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 3: KÜSTENTYPEN ═══════════════ -->
+<div id="kuesten" class="section">
+  <h2>⛰ Flachküste und Steilküste</h2>
+  <p>An der deutschen Ostseeküste gibt es zwei grundlegende Küstentypen:</p>
+
+  <div class="coast-diagram">
+    <div class="coast-box">
+      <h3>🏖 Flachküste</h3>
+      <svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sky -->
+        <rect width="300" height="60" fill="#c8e6fa"/>
+        <!-- Water -->
+        <rect y="60" width="300" height="60" fill="#1a6fa8" opacity=".6"/>
+        <!-- Sandy beach -->
+        <path d="M0,60 Q75,55 150,58 Q225,62 300,60 L300,90 L0,90Z" fill="#f0d9a0"/>
+        <!-- Dune -->
+        <ellipse cx="80" cy="58" rx="70" ry="12" fill="#d4b800" opacity=".7"/>
+        <!-- Grass on dune -->
+        <line x1="60" y1="48" x2="55" y2="38" stroke="#4caf50" stroke-width="2"/>
+        <line x1="70" y1="46" x2="68" y2="36" stroke="#4caf50" stroke-width="2"/>
+        <line x1="80" y1="46" x2="82" y2="36" stroke="#4caf50" stroke-width="2"/>
+        <!-- Wind arrow -->
+        <text x="200" y="40" font-size="12" fill="#555">Wind →</text>
+        <!-- Labels -->
+        <text x="10" y="100" font-size="10" fill="white" font-weight="bold">Meer</text>
+        <text x="75" y="80" font-size="9" fill="#333">Sandstrand</text>
+        <text x="55" y="55" font-size="8" fill="#5a3e00">Düne</text>
+      </svg>
+      <ul style="font-size:.9rem;margin-top:.5rem;padding-left:1.2rem">
+        <li>Strand fällt <strong>flach</strong> ins Meer ab</li>
+        <li>Besteht meist aus <strong>Sand</strong></li>
+        <li>Dünen schützen das Hinterland</li>
+        <li>Küste verändert sich ständig</li>
+      </ul>
+    </div>
+    <div class="coast-box">
+      <h3>🪨 Steilküste (Kliff)</h3>
+      <svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sky -->
+        <rect width="300" height="120" fill="#c8e6fa"/>
+        <!-- Water -->
+        <rect y="75" width="300" height="45" fill="#1a6fa8" opacity=".6"/>
+        <!-- Cliff -->
+        <path d="M50,10 L50,75 L130,75 L130,10Z" fill="#d4b896"/>
+        <path d="M50,10 L130,10 Q140,5 135,0 L45,0Z" fill="#5a8c3c"/>
+        <!-- Aushöhlung -->
+        <path d="M50,65 Q65,58 80,65" fill="none" stroke="#a07850" stroke-width="2"/>
+        <!-- Arrows: wind/waves -->
+        <text x="160" y="70" font-size="11" fill="#fff" font-weight="bold">← Wellen</text>
+        <!-- Labels -->
+        <text x="55" y="45" font-size="9" fill="#333" font-weight="bold">Kliff</text>
+        <text x="150" y="95" font-size="9" fill="white">Meer</text>
+        <text x="52" y="72" font-size="7" fill="#a07850">Aushöhlung</text>
+      </svg>
+      <ul style="font-size:.9rem;margin-top:.5rem;padding-left:1.2rem">
+        <li><strong>Steil</strong> abfallende Felswände (Kliffs)</li>
+        <li>Wellen <strong>höhlen</strong> die Küste aus</li>
+        <li>Küste wird <strong>landeinwärts</strong> verlagert</li>
+        <li>Beispiel: Kap Arkona, Rügen</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="merke">
+    Flachküsten fallen sanft ins Meer ab (Sand, Dünen). Steilküsten haben senkrechte Kliffs, die durch Wellenabtrag zurückweichen.
+  </div>
+
+  <h3>Küstenprozesse im Vergleich</h3>
+  <table class="compare-table">
+    <tr><th></th><th>Flachküste</th><th>Steilküste</th></tr>
+    <tr><td>Material</td><td>Sand</td><td>Gestein, Fels</td></tr>
+    <tr><td>Formung durch</td><td>Wind, Wellen, Drift</td><td>Meeresabtrag, Brandung</td></tr>
+    <tr><td>Typisch für</td><td>Ostsee, Nordsee-Inseln</td><td>Rügen, Hiddensee</td></tr>
+    <tr><td>Gefahr</td><td>Sandverlust, Überschwemmung</td><td>Abtrag, Kliffbrüche</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════ SECTION 4: WATTENMEER ═══════════════ -->
+<div id="wattenmeer" class="section">
+  <h2>🦀 Das Wattenmeer – Einzigartiger Lebensraum</h2>
+
+  <div class="info-box">
+    <strong>Was ist das Watt?</strong> Das Watt ist der Bereich der Nordsee, der bei Ebbe trockenfällt und bei Flut <strong>2× täglich</strong> überflutet wird. Es ist UNESCO-Weltnaturerbe.
+  </div>
+
+  <div class="card-grid">
+    <div class="card green">
+      <h3>🌿 Salzwiese</h3>
+      <p>Selten überflutet. Lebensraum der <strong>Salzpflanzen</strong>. Liegt zwischen Deich und Watt.</p>
+    </div>
+    <div class="card green">
+      <h3>🦆 Brut- und Rastplatz</h3>
+      <p>Millionen von <strong>Zugvögeln</strong> rasten hier im Frühjahr und Herbst. Seehunde und Robben leben hier.</p>
+    </div>
+    <div class="card green">
+      <h3>🐟 Lebensraum Fische</h3>
+      <p>Das Watt ist Kinderstube für viele Fische, <strong>Garnelen</strong> und Jungtiere. Austernfische leben hier.</p>
+    </div>
+    <div class="card orange">
+      <h3>🚢 Nahrungsgebiet</h3>
+      <p>Sandwürmer, Krabben, Schnecken – das Watt ist reich an <strong>Nahrung</strong> für Vögel und Meerestiere.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:1.5rem">⚠️ Nutzungskonflikte im Wattenmeer</h2>
+  <p>4 Millionen Touristen besuchen jedes Jahr die Nordseeküste. Das bringt Konflikte mit dem Naturschutz.</p>
+
+  <div class="card-grid">
+    <div class="card red">
+      <h3>🚶 Tourismus</h3>
+      <p>Rücksichtslose Wanderer und Bootsfahrer stören Tiere bei der Aufzucht. Dünen werden betreten und verlieren ihre Schutzfunktion.</p>
+    </div>
+    <div class="card red">
+      <h3>🗑️ Müll</h3>
+      <p>Abfälle werden gedankenlos weggeworfen. Plastik ist für Tiere tödlich – sie verschlucken Reste und ersticken.</p>
+    </div>
+    <div class="card red">
+      <h3>🏭 Industrie &amp; Schifffahrt</h3>
+      <p>Abwässer, Öltankerunfälle und Bohrinselunglücke bringen Öl ins Meer. Ölpest verschmutzt kilometerlange Strände.</p>
+    </div>
+  </div>
+
+  <h3>⏳ Wie lange dauert es, bis Müll verschwindet?</h3>
+  <div class="pollution-grid">
+    <div class="poll-item">
+      <div class="icon">🪣</div>
+      <div class="name">Plastiktüte</div>
+      <div class="years">10–20 Jahre</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">📦</div>
+      <div class="name">Pappkarton</div>
+      <div class="years">2 Monate</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">🪙</div>
+      <div class="name">Aluminiumdose</div>
+      <div class="years">200 Jahre</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">🧴</div>
+      <div class="name">Plastikflasche</div>
+      <div class="years">450 Jahre</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">🎣</div>
+      <div class="name">Fischernetz</div>
+      <div class="years">600 Jahre</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">🥫</div>
+      <div class="name">Weißblechdose</div>
+      <div class="years">50 Jahre</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">🪵</div>
+      <div class="name">Sperrholz</div>
+      <div class="years">1–3 Jahre</div>
+    </div>
+    <div class="poll-item">
+      <div class="icon">⭕</div>
+      <div class="name">Sixpack-Ring</div>
+      <div class="years">400 Jahre</div>
+    </div>
+  </div>
+
+  <div class="merke">
+    Das Wattenmeer ist einzigartiger Lebensraum. Tourismus, Schifffahrt und Industrie gefährden diesen Lebensraum durch Nutzungskonflikte.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 5: KÜSTENSCHUTZ ═══════════════ -->
+<div id="schutz" class="section">
+  <h2>🏗 Küstenschutz an der Nordsee</h2>
+
+  <h3>📜 Historische Sturmfluten</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-date">17.02.1164 – Julianenflut</div>
+      <div class="tl-desc">Einbruch des Jadebusens. <strong>20 000 Tote</strong>.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">16.01.1362 – Große Mandränke</div>
+      <div class="tl-desc"><strong>100 000 Tote</strong>, 30 000 Dörfer versanken im Meer.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">24.12.1717 – Weihnachtsflut</div>
+      <div class="tl-desc">~<strong>20 000 Tote</strong>, Verwüstungen an der ganzen Küste, 5 000 Häuser weggerissen.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">16.02.1962 – Hamburger Sturmflut</div>
+      <div class="tl-desc">Zahlreiche Deichbrüche. <strong>315 Tote</strong>. Löste modernen Küstenschutz aus.</div>
+    </div>
+  </div>
+
+  <h3>🏔 Der Deich – Querschnitt</h3>
+  <div class="dike-svg-wrap">
+    <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sky -->
+      <rect width="700" height="220" fill="#c8e6fa"/>
+      <!-- Sea left -->
+      <rect width="120" height="220" fill="#1a6fa8" opacity=".5"/>
+      <!-- Waves -->
+      <path d="M0,130 Q30,120 60,130 Q90,140 120,130" fill="none" stroke="white" stroke-width="2" opacity=".7"/>
+      <path d="M0,140 Q30,132 60,140 Q90,148 120,140" fill="none" stroke="white" stroke-width="1.5" opacity=".5"/>
+      <!-- Dike body -->
+      <path d="M120,160 L220,60 L320,60 L420,160Z" fill="#7a9e5a"/>
+      <!-- Dike core (Sandkern) -->
+      <path d="M145,160 L225,80 L315,80 L395,160Z" fill="#f0d9a0" opacity=".7"/>
+      <!-- Schlickschicht -->
+      <path d="M120,160 L220,60 L220,52 L115,152Z" fill="#8B7355" opacity=".6"/>
+      <!-- Grasbewuchs -->
+      <path d="M120,160 L220,60 L320,60 L420,160" fill="none" stroke="#4caf50" stroke-width="4"/>
+      <!-- Pfahlreihe -->
+      <line x1="200" y1="120" x2="200" y2="170" stroke="#5a3e00" stroke-width="4"/>
+      <line x1="210" y1="118" x2="210" y2="170" stroke="#5a3e00" stroke-width="4"/>
+      <line x1="220" y1="115" x2="220" y2="160" stroke="#5a3e00" stroke-width="4"/>
+      <text x="185" y="185" font-size="10" fill="#5a3e00">Pfahlreihe</text>
+      <!-- Inland right -->
+      <rect x="420" width="280" height="220" fill="#c8e8a0" opacity=".5"/>
+      <!-- Land line -->
+      <line x1="420" y1="160" x2="700" y2="160" stroke="#4a7a20" stroke-width="3"/>
+      <!-- Labels -->
+      <text x="10" y="110" font-size="12" fill="white" font-weight="bold">Meer</text>
+      <text x="255" y="50" font-size="12" fill="white" font-weight="bold">Deichkrone</text>
+      <text x="130" y="115" font-size="10" fill="#fff" font-weight="bold">Außen-</text>
+      <text x="128" y="128" font-size="10" fill="#fff" font-weight="bold">böschung</text>
+      <text x="330" y="115" font-size="10" fill="#333" font-weight="bold">Innen-</text>
+      <text x="330" y="128" font-size="10" fill="#333" font-weight="bold">böschung</text>
+      <text x="445" y="155" font-size="11" fill="#333">Binnenland</text>
+      <!-- Height markers -->
+      <line x1="640" y1="60" x2="640" y2="160" stroke="#888" stroke-width="1" stroke-dasharray="4"/>
+      <text x="645" y="65" font-size="10" fill="#555">8,50 m</text>
+      <text x="645" y="165" font-size="10" fill="#555">0 m NN</text>
+      <!-- Width labels -->
+      <line x1="120" y1="175" x2="420" y2="175" stroke="#888" stroke-width="1"/>
+      <text x="220" y="195" font-size="10" fill="#555" text-anchor="middle">Breite: bis 96 m (heute)</text>
+      <!-- Sturmflut 1962 line -->
+      <line x1="0" y1="100" x2="200" y2="100" stroke="#e74c3c" stroke-width="2" stroke-dasharray="6"/>
+      <text x="5" y="95" font-size="9" fill="#e74c3c">Sturmflut 1962</text>
+    </svg>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>🌊 Deiche</h3>
+      <p>Schutzdämme aus Sand mit Schlickschicht und Grasbewuchs. Heute höher und breiter als früher. Die <strong>Außenböschung</strong> ist flach → Wellen verlieren Kraft.</p>
+    </div>
+    <div class="card orange">
+      <h3>🪵 Buhnen</h3>
+      <p>Holzpfähle, die sich ins Meer erstrecken. Sie <strong>verringern die Strömungsgeschwindigkeit</strong> → weniger Abtrag, mehr Sandablagerung.</p>
+    </div>
+    <div class="card green">
+      <h3>🔺 Tetrapoden</h3>
+      <p>Betonklötze in Kreuzform vor der Küste. Sie <strong>brechen die Kraft der Wellen</strong>, bevor diese auf Land treffen.</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Küstenschutz ist Teamarbeit!</strong> Experten, Regierungen und Gemeinden arbeiten zusammen. Angesichts des steigenden Meeresspiegels durch den Klimawandel werden die Schutzmaßnahmen immer wichtiger.
+  </div>
+
+  <div class="merke">
+    Deiche schützen die Nordseeküste. Sturmfluten sind eine große Gefahr. Deiche werden höher und breiter gebaut als früher. Buhnen und Tetrapoden ergänzen den Schutz.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 6: VOKABELN ═══════════════ -->
+<div id="vokabeln" class="section">
+  <h2>📖 Fachbegriffe – Klick zum Aufdecken</h2>
+  <p style="margin-bottom:.8rem;color:#666">Klicke auf eine Karte, um die Definition zu sehen.</p>
+
+  <div class="vocab-grid" id="vocab-container"></div>
+
+  <button onclick="revealAll()" style="margin-top:1rem;padding:.6rem 1.4rem;background:var(--sea-blue);color:white;border:none;border-radius:8px;cursor:pointer;font-size:.95rem;">Alle aufdecken</button>
+  <button onclick="hideAll()" style="margin-top:1rem;margin-left:.5rem;padding:.6rem 1.4rem;background:#aaa;color:white;border:none;border-radius:8px;cursor:pointer;font-size:.95rem;">Alle verstecken</button>
+</div>
+
+<!-- ═══════════════ SECTION 7: QUIZ ═══════════════ -->
+<div id="quiz" class="section">
+  <h2>✏️ Wissenstest – Küstenraum</h2>
+  <div class="quiz-box">
+    <div class="quiz-question" id="q-text"></div>
+    <div class="quiz-options" id="q-options"></div>
+    <div class="quiz-feedback" id="q-feedback"></div>
+    <div class="quiz-nav">
+      <button id="btn-prev" onclick="prevQ()">← Zurück</button>
+      <span class="quiz-score" id="q-counter"></span>
+      <button id="btn-next" onclick="nextQ()">Weiter →</button>
+    </div>
+    <div style="margin-top:.8rem">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="q-progress"></div>
+      </div>
+      <div id="q-score-total" style="text-align:center;font-weight:700;color:var(--sea-blue);margin-top:.5rem;display:none"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🌊 Interaktives Lernmaterial – Küstenraum Deutschland | Klasse 5/6 Erdkunde
+</footer>
+
+<script>
+// ── NAVIGATION ──────────────────────────────────────────────────────────────
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'gezeiten') drawTide();
+}
+
+// ── TIDE CHART ───────────────────────────────────────────────────────────────
+function drawTide() {
+  const canvas = document.getElementById('tide-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = 220;
+  canvas.width = W; canvas.height = H;
+
+  const labels = ['0:36','6:38','13:00','19:01',''];
+  const pad = { l:50, r:20, t:20, b:40 };
+  const gw = W - pad.l - pad.r;
+  const gh = H - pad.t - pad.b;
+
+  // background
+  ctx.fillStyle = '#f8fbff'; ctx.fillRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle = '#dde'; ctx.lineWidth = 1;
+  for (let i=0;i<=4;i++){
+    const y = pad.t + gh/4*i;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.fillStyle = '#999'; ctx.font='11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText((4-i)+'m', pad.l-6, y+4);
+  }
+
+  // time labels
+  labels.forEach((l,i)=>{
+    const x = pad.l + gw/(labels.length-1)*i;
+    ctx.fillStyle='#888'; ctx.textAlign='center'; ctx.font='11px sans-serif';
+    ctx.fillText(l, x, H-8);
+  });
+
+  // wave function: two full tidal cycles
+  const pts = [];
+  for (let i=0;i<=300;i++){
+    const t = i/300;
+    const val = 2 + 1.8*Math.cos(2*Math.PI*t*2 - 0.3);
+    pts.push({ x: pad.l + gw*t, y: pad.t + gh - (val/4)*gh });
+  }
+
+  // fill under wave
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t+gh);
+  grad.addColorStop(0,'rgba(26,111,168,.35)');
+  grad.addColorStop(1,'rgba(26,111,168,.05)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pad.t+gh);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, pad.t+gh);
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  // wave line
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle='#1a6fa8'; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.stroke();
+
+  // mark highs and lows
+  [[0,2+1.8,'Hochwasser','#f5a623'],[75,2-1.8,'Niedrigwasser','#29acd9'],
+   [150,2+1.8,'Hochwasser','#f5a623'],[225,2-1.8,'Niedrigwasser','#29acd9']].forEach(([ti,v,lbl,col])=>{
+    const x = pad.l + gw*(ti/300);
+    const y = pad.t + gh - (v/4)*gh;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle = col; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(lbl, x, v>2 ? y-12 : y+18);
+  });
+
+  // Tidenhub arrow
+  const xMid = pad.l + gw*0.5;
+  const yHi = pad.t + gh - ((2+1.8)/4)*gh;
+  const yLo = pad.t + gh - ((2-1.8)/4)*gh;
+  ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(xMid, yHi); ctx.lineTo(xMid, yLo); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#e74c3c'; ctx.font='bold 10px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('Tidenhub', xMid+6, (yHi+yLo)/2+4);
+}
+
+// ── VOCAB ────────────────────────────────────────────────────────────────────
+const vocab = [
+  {term:'der Deich',        def:'Schutzdamm aus Sand/Erde, schützt die Küste vor Überflutung'},
+  {term:'die Sturmflut',    def:'Außergewöhnlich hohes Hochwasser, verursacht durch Sturm + Flut'},
+  {term:'die Ebbe',         def:'Rückgang des Meerwassers – Niedrigwasser'},
+  {term:'die Flut',         def:'Anstieg des Meerwassers – Hochwasser'},
+  {term:'die Gezeiten',     def:'Regelmäßiger Wechsel von Ebbe und Flut (~alle 6 Std.)'},
+  {term:'das Wattenmeer',   def:'Bereich der Nordsee, der bei Ebbe trockenfällt – UNESCO-Erbe'},
+  {term:'das Binnenmeer',   def:'Meer, das fast vollständig von Land umgeben ist (z.B. Ostsee)'},
+  {term:'die Düne',         def:'Sandhügel, durch Wind aufgetürmt – schützt Küste vor Sturm'},
+  {term:'die Steilküste',   def:'Steil abfallende Küste (Kliff), durch Wellen abgetragen'},
+  {term:'die Flachküste',   def:'Sanft ins Meer abfallende Küste aus Sand'},
+  {term:'der Tidenhub',     def:'Höhenunterschied zwischen Hoch- und Niedrigwasser'},
+  {term:'die Buhne',        def:'Holzpfahlreihe ins Meer – verringert Strömung, hält Sand'},
+  {term:'der Tetrapode',    def:'Betonklotz (Kreuzform) zum Wellenbrechen vor der Küste'},
+  {term:'der Nutzungskonflikt',def:'Konflikt zwischen verschiedenen Nutzern desselben Raumes'},
+  {term:'die Außenböschung', def:'Die dem Meer zugewandte Seite des Deiches (flach gebaut)'},
+  {term:'die Innenböschung', def:'Die dem Land zugewandte Seite des Deiches'},
+];
+
+(function buildVocab(){
+  const container = document.getElementById('vocab-container');
+  vocab.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'vocab-card';
+    card.innerHTML = `<div class="term">${v.term}</div><div class="def">${v.def}</div><div class="hint">Klicken zum Aufdecken</div>`;
+    card.addEventListener('click', () => {
+      card.classList.toggle('revealed');
+      card.querySelector('.hint').textContent = card.classList.contains('revealed') ? 'Klicken zum Verstecken' : 'Klicken zum Aufdecken';
+    });
+    container.appendChild(card);
+  });
+})();
+
+function revealAll() { document.querySelectorAll('.vocab-card').forEach(c=>{ c.classList.add('revealed'); c.querySelector('.hint').textContent='Klicken zum Verstecken'; }); }
+function hideAll()   { document.querySelectorAll('.vocab-card').forEach(c=>{ c.classList.remove('revealed'); c.querySelector('.hint').textContent='Klicken zum Aufdecken'; }); }
+
+// ── QUIZ ─────────────────────────────────────────────────────────────────────
+const questions = [
+  { q:'Was ist der Unterschied zwischen Nordsee und Ostsee?', options:['Die Ostsee hat stärkere Gezeiten', 'Die Nordsee ist ein Binnenmeer', 'Die Nordsee hat starke Gezeiten, die Ostsee kaum', 'Beide haben gleichstarke Gezeiten'], correct:2, exp:'Die Nordsee ist ein Randmeer mit starken Gezeiten. Die Ostsee ist ein Binnenmeer – Gezeiten kaum spürbar.' },
+  { q:'Was versteht man unter dem Tidenhub?', options:['Die Breite des Watts','Der Höhenunterschied zwischen Hoch- und Niedrigwasser','Die Tiefe des Meeres','Die Geschwindigkeit der Strömung'], correct:1, exp:'Tidenhub = Unterschied zwischen Hochwasser und Niedrigwasser. An der Nordsee bis 4 Meter.' },
+  { q:'Wie oft trocknet das Watt täglich vollständig aus?', options:['Einmal','Zweimal','Viermal','Gar nicht'], correct:1, exp:'Das Watt trocknet 2× täglich trocken – bei jeder Ebbe.' },
+  { q:'Was sind Buhnen?', options:['Betonklötze vor der Küste','Holzpfahlreihen ins Meer','Eine Art Deich','Dünen aus Sand'], correct:1, exp:'Buhnen sind Holzpfähle, die ins Meer ragen. Sie verringern die Strömungsgeschwindigkeit und verhindern Sandabtrag.' },
+  { q:'Welche Katastrophe löste 1962 den modernen Küstenschutz aus?', options:['Die Große Mandränke','Die Julianenflut','Die Hamburger Sturmflut','Die Weihnachtsflut'], correct:2, exp:'Die Hamburger Sturmflut (16.02.1962) mit 315 Toten löste den modernen Deichbau aus.' },
+  { q:'Was ist eine Steilküste?', options:['Küste aus Sand, flach ins Meer abfallend','Steil abfallende Felswand, durch Wellen ausgehöhlt','Ein Küstenabschnitt mit Deichen','Eine Küste mit Wattenmeer'], correct:1, exp:'Steilküsten (Kliffs) fallen steil ab. Wellen höhlen sie aus. Beispiel: Kap Arkona auf Rügen.' },
+  { q:'Wann entstehen Sturmfluten?', options:['Wenn es stark regnet','Wenn Flut und Sturm aus westlicher Richtung zusammentreffen','Wenn der Meeresspiegel sinkt','Nur im Winter'], correct:1, exp:'Sturmfluten entstehen, wenn Flut + westlicher Sturm zusammentreffen. Das Wasser steigt extrem hoch.' },
+  { q:'Wie lange dauert eine Plastiknflasche, bis sie sich im Meer zersetzt?', options:['10–20 Jahre','50 Jahre','200 Jahre','450 Jahre'], correct:3, exp:'Eine Plastikflasche braucht ca. 450 Jahre, um sich zu zersetzen – sehr lange!' },
+  { q:'Was ist das Wattenmeer?', options:['Ein Binnensee in Schleswig-Holstein','Ein Bereich der Nordsee, der bei Ebbe trockenfällt','Ein Meeresgebiet der Ostsee','Eine Insel in der Nordsee'], correct:1, exp:'Das Wattenmeer ist der Küstenstreifen der Nordsee, der bei Ebbe regelmäßig trockenfällt. UNESCO-Weltnaturerbe.' },
+  { q:'Warum ist die Außenböschung des Deiches heute flacher als früher?', options:['Um mehr Platz zu sparen','Damit Wellen mehr Kraft aufbauen','Damit Wellen Kraft verlieren und den Deich nicht aushöhlen','Weil Sand billiger ist'], correct:2, exp:'Eine flache Außenböschung bremst Wellen ab. Steile Böschungen würden ausgehöhlt.' },
+  { q:'Was ist ein Nutzungskonflikt im Wattenmeer?', options:['Streit zwischen Fischern und Booten','Konflikt zwischen Tourismus/Industrie und Naturschutz','Fehlendes Wasser im Watt','Zu viele Deiche'] , correct:1, exp:'Nutzungskonflikte entstehen, wenn Touristen, Industrie und Naturschutz denselben Raum unterschiedlich nutzen wollen.' },
+  { q:'Wie lang ist die Küstenlinie von Schleswig-Holstein?', options:['500 km','750 km','1100 km','2000 km'], correct:2, exp:'Schleswig-Holstein hat eine Küstenlinie von 1 100 Kilometern.' },
+];
+
+let cur = 0, score = 0, answered = new Array(questions.length).fill(false), scores = new Array(questions.length).fill(false);
+
+function renderQ(){
+  const q = questions[cur];
+  document.getElementById('q-text').textContent = `Frage ${cur+1} von ${questions.length}: ${q.q}`;
+  document.getElementById('q-counter').textContent = `${score}/${questions.length} Punkte`;
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-progress').style.width = ((cur+1)/questions.length*100)+'%';
+  document.getElementById('btn-prev').disabled = cur===0;
+  document.getElementById('btn-next').disabled = cur===questions.length-1;
+  document.getElementById('q-score-total').style.display='none';
+
+  const opts = document.getElementById('q-options');
+  opts.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const btn = document.createElement('button');
+    btn.textContent = o;
+    if(answered[cur]){
+      if(i===q.correct) btn.classList.add('correct');
+      else if(i!==q.correct) btn.classList.add('wrong');
+      btn.disabled=true;
+      document.getElementById('q-feedback').textContent = (scores[cur]?'✅ Richtig! ':'❌ Falsch. ') + q.exp;
+    } else {
+      btn.addEventListener('click',()=>answer(i));
+    }
+    opts.appendChild(btn);
+  });
+}
+
+function answer(i){
+  if(answered[cur]) return;
+  answered[cur]=true;
+  const q=questions[cur];
+  const btns=document.getElementById('q-options').querySelectorAll('button');
+  btns.forEach((b,j)=>{ b.disabled=true; if(j===q.correct) b.classList.add('correct'); else b.classList.add('wrong'); });
+  if(i===q.correct){ score++; scores[cur]=true; document.getElementById('q-feedback').textContent='✅ Richtig! '+q.exp; }
+  else { document.getElementById('q-feedback').textContent='❌ Falsch. '+q.exp; }
+  document.getElementById('q-counter').textContent=`${score}/${questions.length} Punkte`;
+  if(answered.every(a=>a)){
+    const pct = Math.round(score/questions.length*100);
+    const el = document.getElementById('q-score-total');
+    el.style.display='block';
+    el.textContent = `🏆 Ergebnis: ${score}/${questions.length} (${pct}%) – ${pct>=80?'Sehr gut!':pct>=60?'Gut!':'Weiter üben!'}`;
+  }
+}
+function nextQ(){ if(cur<questions.length-1){cur++;renderQ();} }
+function prevQ(){ if(cur>0){cur--;renderQ();} }
+
+renderQ();
+</script>
+</body>
+</html>
